@@ -1,0 +1,23 @@
+{
+  "name": "miwake",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Review the decisions in a pull request, not every line. Miwake shows what a TypeScript or JavaScript change now does differently, asks if you meant it, and remembers your answer.",
+  "keywords": ["code-review", "diff", "typescript", "react", "pull-request", "static-analysis", "z3"],
+  "license": "MIT",
+  "type": "module",
+  "bin": { "miwake": "dist/cli.js" },
+  "files": ["dist"],
+  "scripts": {
+    "start": "node src/cli.ts",
+    "demo": "node scripts/demo.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json && node -e \"fs.copyFileSync('src/view.html','dist/view.html')\"",
+    "media": "node scripts/media.ts",
+    "prepare": "npm run build"
+  },
+  "engines": { "node": ">=22.18" },
+  "dependencies": { "typescript": "^5.9.3", "z3-solver": "^5.5.0" },
+  "devDependencies": { "@types/node": "^22.20.8" }
+}

@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Decision review</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--navy:light-dark(#0b1f4b,#070f26);--bg:light-dark(#fff,#0d1833);--panel:light-dark(#eef1f8,#16244a);--ink:light-dark(#0b1f4b,#e9eefb);--dim:light-dark(#51608a,#a3b1d6);--line:light-dark(#cfd6e8,#2b3c6b);--hot:light-dark(#d10e54,#ff5c93);--on:light-dark(#fff,#22040f);--walk:light-dark(#2f6fdb,#6fa3ff);--ok:light-dark(#14734a,#5fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.12;margin:0;text-wrap:balance}h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(23px,3vw,32px)}h3{font-size:18px}p{margin:0}
+.band{padding:clamp(24px,3.4vw,44px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+header{background:var(--navy);color:#fff}header .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 48px;align-items:center}header p{color:#c5d0ee;margin-top:12px;max-width:46ch}
+#wall{display:flex;flex-wrap:wrap;gap:3px;border:0;padding:0}#wall button{width:14px;height:14px;padding:0;border:0;border-radius:2px;cursor:pointer;min-height:0}
+#wall .decide{background:#ff3d80}#wall .walk{background:#6fa3ff}#wall .glance{background:#50618f}#wall .done{background:transparent;box-shadow:inset 0 0 0 1px #3f4f80}#wall button:hover{outline:2px solid #fff}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;font-size:14px;color:#c5d0ee}.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:1.5px solid var(--line);background:none;border-radius:6px;padding:9px 16px;min-height:44px}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--walk);outline-offset:2px}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}nav .in{display:flex;overflow-x:auto}nav button{border:0;border-bottom:3px solid transparent;border-radius:0;flex:none;padding:12px 16px;color:var(--dim)}nav button:focus-visible{outline-offset:-4px}nav button[aria-current=true]{border-color:var(--hot);color:var(--ink);font-weight:600}nav b{font-variant-numeric:tabular-nums}
+code,pre,.m{font:14px/1.5 ui-monospace,Menlo,monospace}.m{overflow-wrap:anywhere}.dim{color:var(--dim)}.small{font-size:14px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:18px}.top button{padding:6px 12px}
+.shared{margin:14px 0 0;color:var(--dim)}
+.cases{margin:22px 0;display:grid;gap:4px}.case{display:grid;grid-template-columns:minmax(0,1fr) 92px 24px 92px;gap:8px;align-items:center;padding:9px 14px;border-radius:6px;background:var(--panel)}.case.head{background:none;padding-block:0;font-size:14px;color:var(--dim)}.case .r{text-align:center}
+.case.hit{background:none;box-shadow:inset 0 0 0 2.5px var(--hot)}.case .f span+span::before{content:" and ";font-family:system-ui;color:var(--dim)}
+.y,.n{text-align:center;border-radius:4px;padding:3px 0;font-weight:600;font-size:15px}.y{background:var(--ink);color:var(--bg)}.n{box-shadow:inset 0 0 0 1.5px var(--line);color:var(--dim)}.hit .now{background:var(--hot);color:var(--on);box-shadow:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}.pair>div{background:var(--panel);border-radius:6px;padding:14px 16px}.pair>div:last-child{background:none;box-shadow:inset 0 0 0 2.5px var(--hot)}.pair small{display:block;color:var(--dim);font-size:14px;margin-bottom:4px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 8px;align-items:center}.acts input{flex:1 1 220px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:none;font-size:16px}
+.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}.stop{border-color:var(--hot);color:var(--hot);font-weight:600}.picked{outline:3px solid var(--walk);outline-offset:2px}
+details{margin-top:12px}summary{cursor:pointer;padding:8px 0;min-height:40px}pre{margin:0;overflow:auto;max-height:420px;background:var(--panel);border-radius:6px;padding:12px}pre .a{color:var(--ok)}pre .d{color:var(--hot)}
+.row{border-top:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;align-items:start}.row.seen{opacity:.55}.row .pair{margin:10px 0 0}.row details{grid-column:1/-1;margin:0}
+.flow{list-style:none;margin:14px 0 0;padding:0;position:relative}.flow::before{content:"";position:absolute;left:8px;top:14px;bottom:14px;width:2px;background:var(--walk)}
+.flow li{position:relative;padding:5px 0 5px 32px}.flow li::before{content:"";position:absolute;left:3px;top:11px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--walk)}
+.flow .exit::before{border-radius:2px;background:var(--hot);border-color:var(--hot)}.flow .if{display:block;font-size:14px;color:var(--dim)}
+.warn{border:2.5px solid var(--hot);border-radius:6px;padding:14px 18px;margin-bottom:22px}.warn ul{margin:6px 0 0;padding-left:20px}
+@media(max-width:760px){header .in,.pair,.row{grid-template-columns:minmax(0,1fr)}.case{grid-template-columns:minmax(0,1fr) 54px 12px 54px;padding:9px 10px;gap:6px}#wall button{width:12px;height:12px}}
+</style></head><body>
+<header class="band"><div class="in"><div><h1 id="title"></h1><p id="sub"></p></div><div><div id="wall" role="group" aria-label="The whole change"></div><div class="key"><span><i style="background:#ff3d80"></i>Decide</span><span><i style="background:#6fa3ff"></i>Walk through</span><span><i style="background:#50618f"></i>Glance</span><span><i style="box-shadow:inset 0 0 0 1px #7f8fbf"></i>Done</span><span id="unit"></span></div></div></div></header>
+<nav aria-label="Steps"><div class="in" id="tabs"></div></nav>
+<main class="band"><div class="in" id="main" aria-live="polite"></div></main>
+<script>{
+const D=/*DATA*/null;
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pl=(n,w)=>n.toLocaleString()+' '+w+(n===1?'':'s');
+const KEY='miwake:'+D.base+':'+D.head;let S={seen:{},ans:{},note:{}};try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+for(const c of D.cards)if(c.answer)S.ans[c.id]=c.answer;
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const cards=D.cards.filter(c=>c.type!=='value'),values=D.cards.filter(c=>c.type==='value'),by=Object.fromEntries(D.cards.map(c=>[c.id,c]));
+const rank=b=>(/auth|permi|pay|price|delete|token|refund|admin/i.test(b.unit+b.file)?0:1);
+const walk=D.blocks.filter(b=>b.steps.length||b.lane==='walk'&&!b.values.length).sort((a,b)=>rank(a)-rank(b)||b.changed-a.changed),glance=D.blocks.filter(b=>b.lane==='glance');
+const inWalk=new Set(walk.map(b=>b.id));
+const done=b=>b.cards.every(i=>S.ans[i])&&b.values.every(i=>S.ans[i]||S.seen[i])&&(!(inWalk.has(b.id)||b.lane==='glance')||S.seen[b.id]);
+let tab=cards.length?'decide':values.length?'values':walk.length?'walk':'glance',at=Math.max(0,cards.findIndex(c=>!S.ans[c.id]));
+const left={decide:()=>cards.filter(c=>!S.ans[c.id]).length,values:()=>values.filter(c=>!S.seen[c.id]&&!S.ans[c.id]).length,walk:()=>walk.filter(b=>!S.seen[b.id]).length,glance:()=>glance.filter(b=>!S.seen[b.id]).length};
+const code=b=>b.code.length?`<details><summary>See the ${pl(b.code.length,'changed line')}</summary><pre>${b.code.map(l=>`<span class="${l.t==='+'?'a':'d'}">${l.t} ${esc(l.s)}</span>`).join('\n')}</pre></details>`:'';
+const where=c=>`<span class="m dim">${esc(c.file)}:${c.line}</span>`;
+const per=Math.max(1,Math.ceil(D.totals.lines/420));
+
+function wall(){
+  const o={decide:0,walk:1,glance:2};
+  $('#wall').innerHTML=[...D.blocks].sort((a,b)=>o[a.lane]-o[b.lane]).map(b=>{const n=Math.max(1,Math.round(b.changed/per)),l=esc(b.unit+' in '+b.file);return Array.from({length:Math.min(n,420)},(_,i)=>`<button class="${b.lane}${done(b)?' done':''}" data-go="${b.id}" title="${l}" ${i?'tabindex="-1" aria-hidden="true"':`aria-label="${l}"`}></button>`).join('')}).join('');
+  $('#unit').textContent=per>1?`1 square is about ${per} changed lines`:'1 square is 1 changed line';
+  const n=left.decide(),all=n+left.values()+left.walk()+left.glance();
+  $('#title').textContent=!all?'Everything is reviewed':n?`${pl(n,'decision')} for you to make`:cards.length?'All decisions made':'No changed decisions found';
+  $('#sub').textContent=`${pl(D.totals.lines,'changed line')} in ${pl(D.totals.files,'file')}. ${n?'Start with these, then walk through what is new. Squares clear as you go.':all?'Now walk through the rest. Squares clear as you go.':'Copy the summary below into your pull request.'}`;
+  $('#tabs').innerHTML=[['decide','Decide'],['values','Changed values'],['walk','Walk through'],['glance','Glance']].map(([k,t])=>`<button id="tab-${k}" data-tab="${k}" aria-current="${tab===k}">${t} <b>${left[k]()}</b></button>`).join('');
+}
+function facts(c){
+  if(!c.cases.length||c.cases.length<2)return `<div class="pair"><div><small>Before</small><span class="m">${esc(c.before)}</span></div><div><small>Now</small><span class="m">${esc(c.now)}</span></div></div>`;
+  const yn=(v,k)=>`<span class="${v?'y':'n'} ${k}">${v?'Yes':'No'}</span>`;
+  return `<div class="cases"><div class="case head"><span>In this case, does it happen?</span><span class="r">Before</span><span></span><span class="r">Now</span></div>${[...c.cases].sort((a,b)=>(a.was===a.is)-(b.was===b.is)).map(x=>`<div class="case ${x.was!==x.is?'hit':''}"><span class="f m">${x.says.map(s=>`<span>${esc(s)}</span>`).join('')}</span>${yn(x.was,'was')}<span class="r dim" aria-hidden="true">→</span>${yn(x.is,'now')}</div>`).join('')}</div>`;
+}
+function decide(){
+  if(!cards.length)return `<h2>No changed decisions found</h2><p class="shared">No condition or early stop changed in a way this tool can see. That isn't proof the change is safe, so still look at the other steps.</p>`;
+  const c=cards[at];
+  return `<div class="top"><span>${at+1} of ${cards.length}${c.sensitive?' · <strong>touches money, access or deletion</strong>':''}</span><span><button data-step="-1" ${at?'':'disabled'}>Back</button> <button data-step="1" ${at<cards.length-1?'':'disabled'}>Next</button></span></div>
+  <h2 class="t">${esc(c.title)}</h2><p class="shared"><strong class="m">${esc(c.unit)}</strong> · ${where(c)}</p>${facts(c)}
+  ${c.shared?`<p class="small"><span class="dim">As before, only when</span> <span class="m">${esc(c.shared)}</span></p>`:''}
+  ${c.affects.length?`<p class="small"><span class="dim">This also changes when it</span> ${c.affects.slice(0,6).map(a=>`<span class="m">${esc(a)}</span>`).join('; ')}${c.affects.length>6?`; and ${c.affects.length-6} more`:''}</p>`:''}
+  <div class="acts"><button id="yes" class="go ${S.ans[c.id]==='yes'?'picked':''}" data-ans="yes">Intended (Y)</button><button id="no" class="stop ${S.ans[c.id]==='no'?'picked':''}" data-ans="no">Not intended (N)</button><input id="note" aria-label="Reason (optional)" placeholder="Reason (optional)" value="${esc(S.note[c.id]||'')}"></div><p id="msg" class="small dim">${S.ans[c.id]==='no'?'Marked as needing a fix.':S.ans[c.id]?'Marked as intended.':''}</p>${code(c)}`;
+}
+const tick=(id,t='Looks right')=>`<button id="s-${id}" data-seen="${id}">${S.seen[id]?'Undo':t}</button>`;
+const list=(a,f,none)=>a.length?a.slice(0,shown).map(f).join('')+(a.length>shown?`<button data-more>Show more (${a.length-shown} left)</button>`:''):`<p>${none}</p>`;let shown=60;
+const views={decide,
+values:()=>`<div class="top"><h2>Same steps, different values</h2></div>`+list(values,c=>`<div class="row ${S.seen[c.id]?'seen':''}"><div><h3 class="m">${esc(c.what)}</h3><p class="small dim">${esc(c.unit)} · ${where(c)}</p><div class="pair"><div><small>Before</small><span class="m">${esc(c.before)}</span></div><div><small>Now</small><span class="m">${esc(c.now)}</span></div></div></div>${tick(c.id)}</div>`,'No values changed.'),
+walk:()=>`<div class="top"><h2>What the new code does</h2></div>`+list(walk,b=>`<div class="row ${S.seen[b.id]?'seen':''}"><div><h3 class="m">${esc(b.unit)}</h3><p class="small dim">${esc(b.why)} · ${where(b)}</p>${b.steps.length?`<ol class="flow">${b.steps.slice(0,14).map(s=>{const x=s.kind==='throw'||s.kind==='return'&&s.when;return `<li class="${x?'exit':''}">${s.when?`<span class="if">${x?'Stops':'Only'} when <span class="m">${esc(s.when)}</span></span>`:''}<span class="m">${esc(s.text)}</span></li>`}).join('')}</ol>${b.steps.length>14?`<p class="small dim">and ${b.steps.length-14} more steps in the code</p>`:''}`:''}</div>${tick(b.id)}${code(b)}</div>`,'There is no new code to walk through.'),
+glance:()=>{const g={};for(const b of glance)(g[b.why.startsWith('moved')?'moved, otherwise the same':b.why]??=[]).push(b);return `<div class="top"><h2>No tracked step changed here</h2>${left.glance()?'<button id="allseen" data-all>Mark all as glanced</button>':''}</div>`+(glance.length?Object.entries(g).sort((a,b)=>b[1].reduce((s,x)=>s+x.changed,0)-a[1].reduce((s,x)=>s+x.changed,0)).map(([w,bs])=>`<details ${bs.some(b=>b.id===focus)?'open':''}><summary><strong>${esc(w[0].toUpperCase()+w.slice(1))}</strong> <span class="dim">${pl(bs.length,'place')}, ${pl(bs.reduce((s,x)=>s+x.changed,0),'line')}</span></summary>${bs.slice(0,200).map(b=>`<div class="row ${S.seen[b.id]?'seen':''}"><div><span class="m">${esc(b.unit)}</span><p class="small">${where(b)}</p></div>${tick(b.id,'Glanced')}${code(b)}</div>`).join('')}${bs.length>200?`<p class="small dim">and ${bs.length-200} more</p>`:''}</details>`).join(''):'<p>Nothing here.</p>')}};
+let focus='';
+function summary(){
+  const l=a=>cards.filter(c=>S.ans[c.id]===a).map(c=>`- ${c.title} (\`${c.unit}\`, ${c.file}:${c.line})${S.note[c.id]?': '+S.note[c.id]:''}`),no=l('no'),yes=l('yes');
+  return ['## Decision review',no.length&&'**Needs fixing**\n'+no.join('\n'),yes.length&&'**Intended**\n'+yes.join('\n'),left.decide()&&`${pl(left.decide(),'decision')} still open.`].filter(Boolean).join('\n\n');
+}
+function draw(){
+  wall();const b=D.broken.filter(x=>!x.missing),m=D.broken.filter(x=>x.missing);
+  $('#main').innerHTML=(b.length||m.length?`<div class="warn"><strong>${b.length?`This change breaks ${pl(b.length,'earlier decision')}`:'Some earlier decisions can\'t be checked'}</strong><ul>${[...b,...m].map(x=>`<li><strong>${esc(x.id)}</strong> ${esc(x.why)}${x.note?`. Reason given: ${esc(x.note)}`:''}</li>`).join('')}</ul></div>`:'')+(D.warnings.length?`<p class="shared">${D.warnings.map(esc).join('. ')}</p>`:'')+views[tab]()+(cards.some(c=>S.ans[c.id])?`<details><summary>Summary for the pull request</summary><pre id="sum">${esc(summary())}</pre><button id="copy" data-copy>Copy summary</button></details>`:'');
+}
+async function answer(a){
+  const c=cards[at];if(!c)return;S.note[c.id]=$('#note')?.value??'';
+  if(D.token){let ok=false;try{ok=(await fetch('/answer',{method:'POST',headers:{'x-token':D.token},body:JSON.stringify({id:c.id,answer:a,note:S.note[c.id]})})).ok}catch{}if(!ok){$('#msg').textContent='Your answer wasn\'t saved. Check that miwake is still running, then try again.';return}}
+  S.ans[c.id]=a;keep();const n=cards.findIndex((c,i)=>i>at&&!S.ans[c.id]),f=n<0?cards.findIndex(c=>!S.ans[c.id]):n;
+  if(f>=0)at=f;else{tab=left.values()?'values':left.walk()?'walk':left.glance()?'glance':'decide'}draw();
+}
+const see=id=>{S.seen[id]=!S.seen[id];keep();draw();$('#s-'+id)?.focus()};
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.tab){tab=d.tab;shown=60;draw();$('#tab-'+tab).focus()}else if(d.step){at+=+d.step;draw()}else if(d.ans)answer(d.ans);else if(d.seen)see(d.seen);else if('more' in d){shown+=60;draw()}
+  else if('all' in d){for(const b of glance)S.seen[b.id]=true;keep();draw()}
+  else if('copy' in d){navigator.clipboard?.writeText(summary()).then(()=>t.textContent='Copied',()=>t.textContent='Select the text above to copy it')}
+  else if(d.go){const b=D.blocks.find(b=>b.id===d.go);focus=b.id;const v=values.findIndex(c=>b.values.includes(c.id));if(b.cards.length){tab='decide';at=cards.findIndex(c=>c.id===b.cards[0])}else if(inWalk.has(b.id)){tab='walk';shown=Math.max(60,walk.indexOf(b)+1)}else if(v>=0){tab='values';shown=Math.max(60,v+1)}else tab='glance';draw();($('#s-'+(tab==='values'?values[v].id:b.id))?.closest('.row')??$('#main')).scrollIntoView({block:'center'})}});
+document.addEventListener('keydown',e=>{if(tab!=='decide'||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='y')answer('yes');else if(k==='n')answer('no');else if(k==='arrowright'&&at<cards.length-1){at++;draw()}else if(k==='arrowleft'&&at){at--;draw()}});
+draw();
+}</script></body></html>
